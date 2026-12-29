@@ -1,6 +1,6 @@
 # Machine Failure Prediction (Predictive Maintenance)
 
-I built a model that reads normal machine sensor values and warns before a machine fails.
+I built a model that reads normal machine sensor values and warns before a machine fails. I also made a small web app where you can move sliders and see the failure risk, with the reasons behind it.
 
 ## Why I built it
 In a factory, a sudden breakdown stops the line and costs much more than a planned repair. If maintenance gets a warning early, they can fix the machine during a planned stop. I study manufacturing, so I wanted to use that knowledge in a data science project.
@@ -19,6 +19,9 @@ I used the [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.ed
 5. Judged the models on recall and precision, not accuracy.
 6. Picked the alarm level by cost, using training data only, then checked it once on the test set.
 7. Checked which inputs matter most, and compared the model with and without my new features.
+8. Trained XGBoost and compared it with the random forest. I picked the alarm level for each model and chose the better model on training data only, so the test set stayed untouched.
+9. Used SHAP to explain each prediction: which readings pushed the risk up and which pushed it down.
+10. Built a Streamlit app with sliders for the sensor values. It shows the risk, ALARM or OK, and a SHAP chart for that reading.
 
 ## Results (test set: 2,000 readings, 68 real failures)
 - A model that always says "OK" is 96.6% accurate but catches zero failures. This is why accuracy is the wrong measure here.
@@ -26,11 +29,36 @@ I used the [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.ed
 - With example costs (Rs 50,000 per missed failure, Rs 5,000 per false alarm), choosing the alarm level by cost brought the total down to Rs 580,000, from Rs 660,000 at the default level.
 - The most useful inputs were spindle speed, temperature difference and strain. Two of these three are features I created.
 
+**Random forest vs XGBoost** (from Step 11 of the notebook, at each model's cost-based alarm level)
+
+| | Random forest | XGBoost |
+|---|---|---|
+| Average precision (PR-AUC) | [fill in] | [fill in] |
+| Failures caught (of 68) | [fill in] | [fill in] |
+| False alarms | [fill in] | [fill in] |
+| Total cost (Rs) | [fill in] | [fill in] |
+
+- The model I chose on training data: [fill in]
+- Top 3 inputs by SHAP: [fill in]
+
 ## How to run
-Open `machine_failure_prediction.ipynb` in Google Colab and choose Runtime > Run all. The data downloads from UCI automatically.
+**Notebook:** open `machine_failure_prediction_v2.ipynb` in Google Colab and choose Runtime > Run all. The data downloads from UCI automatically.
+
+**App:** on your own computer, put `app.py` and `requirements.txt` in one folder and run:
+```
+pip install -r requirements.txt
+streamlit run app.py
+```
+A browser tab opens. The app trains its own copy of the model the first time it starts, which takes a few seconds.
+
+## Files
+- `machine_failure_prediction_v2.ipynb`: the full project, including XGBoost and SHAP
+- `machine_failure_prediction.ipynb`: my first version (random forest only)
+- `app.py`: the Streamlit app
+- `requirements.txt`: the libraries the app needs
 
 ## Tools
-Python, pandas, NumPy, Matplotlib, seaborn, scikit-learn
+Python, pandas, NumPy, Matplotlib, seaborn, scikit-learn, XGBoost, SHAP, Streamlit
 
 ## Limits and next steps
-The data is synthetic, so real plant data will be messier. Each row is one moment in time, while a real system would look at trends over hours. Next I want to try XGBoost, explain each alarm with SHAP, and build a small Streamlit app.
+The data is synthetic, so real plant data will be messier. Each row is one moment in time, while a real system would look at trends over hours. The costs are example numbers; with real costs from a plant, the alarm level would change. Next I want to put the app online so anyone can try it.
