@@ -26,20 +26,21 @@ I used the [AI4I 2020 Predictive Maintenance Dataset](https://archive.ics.uci.ed
 ## Results (test set: 2,000 readings, 68 real failures)
 - A model that always says "OK" is 96.6% accurate but catches zero failures. This is why accuracy is the wrong measure here.
 - At the default alarm level (0.5), the random forest caught 55 of the 68 failures (81%), with only 2 false alarms.
-- With example costs (Rs 50,000 per missed failure, Rs 5,000 per false alarm), choosing the alarm level by cost brought the total down to Rs 580,000, from Rs 660,000 at the default level.
+- With example costs (Rs 50,000 per missed failure, Rs 5,000 per false alarm), I picked an alarm level of 0.35 by cost. There the random forest caught 57 of the 68 failures (84%) with 6 false alarms (90% of alarms were real), and the total cost went down to Rs 580,000, from Rs 660,000 at the default level.
 - The most useful inputs were spindle speed, temperature difference and strain. Two of these three are features I created.
 
 **Random forest vs XGBoost** (from Step 11 of the notebook, at each model's cost-based alarm level)
 
 | | Random forest | XGBoost |
 |---|---|---|
-| Average precision (PR-AUC) | [fill in] | [fill in] |
-| Failures caught (of 68) | [fill in] | [fill in] |
-| False alarms | [fill in] | [fill in] |
-| Total cost (Rs) | [fill in] | [fill in] |
+| Average precision (PR-AUC) | 0.878 | 0.889 |
+| Cost-based alarm level | 0.35 | 0.54 |
+| Failures caught (of 68) | 57 | 57 |
+| False alarms | 6 | 12 |
+| Total cost (Rs) | 580,000 | 610,000 |
 
-- The model I chose on training data: [fill in]
-- Top 3 inputs by SHAP: [fill in]
+- XGBoost ranked the readings slightly better overall (higher average precision), but at the alarm level picked by cost it raised twice as many false alarms for the same 57 catches. Using training data only, I chose the random forest, and the test set agreed with that choice.
+- Top 3 inputs by SHAP (XGBoost): tool wear, spindle speed and power. The random forest relied most on spindle speed, temperature difference and strain. Both lists include spindle speed, and both give a big role to tool wear and load.
 
 ## How to run
 **Notebook:** open `machine_failure_prediction_v2.ipynb` in Google Colab and choose Runtime > Run all. The data downloads from UCI automatically.
